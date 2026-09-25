@@ -1,93 +1,251 @@
-# Network Analyzer
+# AI-Powered Network Traffic Analyzer
 
+Real-time network traffic analyzer for a **controlled test network**:
 
+| Machine | Role |
+|---------|------|
+| **M1** | Analyzer + Wi-Fi hotspot / gateway with Internet (mobile data or uplink) |
+| **M2 / M3** | Client devices connected to M1’s hotspot |
 
-## Getting started
+When M2 plays YouTube, M1 captures **real packets** on the hotspot interface, associates them with M2’s IP/MAC, aggregates flows, computes live stats, runs an AI/heuristic traffic classifier, and streams results to a Chart.js dashboard over WebSockets (~1 s).
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+> **Privacy:** This prototype does **not** decrypt HTTPS/QUIC, inspect private content, capture credentials, or bypass encryption. Classifications and “Possible Service” labels are **inferences** from observable metadata (DNS names, TLS ClientHello SNI when present) and traffic patterns—not exact application identification.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## Features
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- Automatic interface detection (configurable override)
+- ARP discovery of LAN clients (M2 / M3)
+- Real Scapy-based packet capture → flow aggregation
+- Per-device: IP, MAC, online/offline, packets ↑↓, bytes ↑↓, Mbps, pps, avg packet size
+- Protocol mix: TCP / UDP / QUIC / ICMP
+- Observable destinations (DNS / SNI / IP)
+- Classification: Video Streaming, Web Browsing, Gaming, Messaging, File Transfer, Unknown + confidence
+- “Possible Service: YouTube” when DNS/SNI/pattern support it (**inference**)
+- Anomaly flags: bandwidth spikes, abnormal upload, high connection count, possible scanning patterns (never auto-claims malware)
+- Training mode to label real flows and train a scikit-learn RandomForest
+- SQLite persistence, logging, FastAPI + WebSocket dashboard
+
+---
+
+## Project structure
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/nishantmalkani-admin/network-analyzer.git
-git branch -M main
-git push -uf origin main
+DCN/
+├── run.py                 # Start here
+├── requirements.txt
+├── .env.example
+├── backend/
+│   ├── api/               # FastAPI + WebSocket
+│   ├── capture/           # Scapy sniffer
+│   ├── network/           # Interface detection, ARP, flow engine
+│   ├── ai/                # Classifier, anomaly, training
+│   ├── database/          # SQLite
+│   └── core/              # Config + logging
+├── frontend/              # HTML/CSS/JS + Chart.js
+├── models/                # Trained .joblib models
+├── datasets/              # Feature schema + training CSV
+├── data/                  # SQLite DB
+├── logs/
+└── tests/
 ```
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://gitlab.com/nishantmalkani-admin/network-analyzer/-/settings/integrations)
+## Requirements
 
-## Collaborate with your team
+- Python 3.10+ (tested with 3.12)
+- **Windows:** [Npcap](https://npcap.com/) (check “WinPcap API-compatible mode”), run terminal **as Administrator**
+- **Linux:** root or `CAP_NET_RAW` / `CAP_NET_ADMIN` (e.g. `sudo`), and `libpcap`
+- Optional: Wireshark/TShark if you later extend to PyShark (this build uses **Scapy**)
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+---
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```powershell
+cd "c:\Users\namra parikh\Desktop\DCN"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Optional — train the initial ML model (uses `datasets/demo_flows.csv` seed if you have no labeled samples yet; live dashboard never invents packet counters):
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```powershell
+python -m backend.ai.train
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+---
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+## Hotspot / gateway setup (M1)
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### Windows mobile hotspot (typical lab)
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+1. On **M1**, enable **Mobile hotspot** (Settings → Network & Internet → Mobile hotspot).
+2. Share Internet from Wi-Fi / Ethernet / cellular.
+3. Default client subnet is often **`192.168.137.0/24`** (already the default in `.env.example`).
+4. Connect **M2** and **M3** to the hotspot SSID.
+5. On M1, list interfaces after install:
 
-## License
-For open source projects, say how it is licensed.
+   ```powershell
+   # After starting once, or:
+   python -c "from backend.network.discovery import list_interfaces; import json; print(json.dumps(list_interfaces(), indent=2))"
+   ```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+6. If auto-detect fails, set in `.env`:
+
+   ```env
+   CAPTURE_INTERFACE=Local Area Connection* 12
+   LOCAL_SUBNET=192.168.137.0/24
+   GATEWAY_IP=192.168.137.1
+   ```
+
+   Interface names vary — use the exact name from `/api/interfaces`.
+
+### Linux (hostapd / NetworkManager AP / phone tether)
+
+```env
+CAPTURE_INTERFACE=wlan0
+LOCAL_SUBNET=192.168.4.0/24
+GATEWAY_IP=192.168.4.1
+```
+
+Run with:
+
+```bash
+sudo python run.py
+# or
+sudo setcap cap_net_raw,cap_net_admin=eip $(readlink -f $(which python))
+python run.py
+```
+
+---
+
+## Start the analyzer (M1)
+
+**Run as Administrator (Windows) or with sudo (Linux):**
+
+```powershell
+cd "c:\Users\namra parikh\Desktop\DCN"
+.\.venv\Scripts\Activate.ps1
+python run.py
+```
+
+Useful flags:
+
+```powershell
+python run.py --iface "Wi-Fi" --subnet 192.168.137.0/24
+python run.py --port 8000
+python run.py --no-capture   # UI only (not for the YouTube test)
+```
+
+Open the dashboard: **http://127.0.0.1:8000/**
+
+---
+
+## Step-by-step test procedure
+
+1. **Start M1 hotspot** and confirm Internet works on M1.
+2. **Start the analyzer** on M1 (`python run.py` elevated). Confirm Capture badge turns green / “Capturing”.
+3. **Connect M2 and M3** to M1’s hotspot. Browse briefly on each so ARP/traffic appears.
+4. On the dashboard, verify **both devices** show with IP (and MAC when ARP succeeds), status **online**.
+5. On **M2**, open **YouTube** and play a video (HD if possible).
+6. On M1 dashboard within ~1–2 seconds observe for M2:
+   - Rising **packets received** and **download bytes**
+   - Higher **Mbps ↓** and **pps**
+   - Flows with **TCP/UDP/QUIC**, destinations such as `*googlevideo*` / `*youtube*` when DNS/SNI is visible
+   - Classification leaning **Video Streaming** with a confidence score
+   - **Possible Service: YouTube** when metadata/pattern supports it (labeled inference)
+7. **Stop the video** / close YouTube. Within several seconds, Mbps/pps should drop and activity state should calm (flows idle out after ~30 s).
+8. Optional: check **Anomaly Flags** if you generate a large spike (informational only).
+
+API checks:
+
+```powershell
+curl http://127.0.0.1:8000/api/health
+curl http://127.0.0.1:8000/api/devices
+curl http://127.0.0.1:8000/api/snapshot
+```
+
+---
+
+## Training / demo mode (ML)
+
+1. While real traffic is flowing, label a sample:
+
+   ```powershell
+   curl -X POST http://127.0.0.1:8000/api/training/sample `
+     -H "Content-Type: application/json" `
+     -d "{\"label\":\"Video Streaming\",\"device_ip\":\"192.168.137.45\",\"notes\":\"youtube test\"}"
+   ```
+
+2. Labels allowed: `Video Streaming`, `Web Browsing`, `Gaming`, `Messaging`, `File Transfer`, `Unknown`.
+
+3. Train:
+
+   ```powershell
+   python -m backend.ai.train
+   ```
+
+4. Restart `python run.py` — status shows `classifier_mode: ml` when `models/traffic_classifier.joblib` loads.
+
+Feature schema: `datasets/feature_schema.json`.  
+If no real labels exist, `train` can seed from `datasets/demo_flows.csv` so the pipeline is testable; **live packet stats are never faked**.
+
+---
+
+## Windows / Npcap notes
+
+1. Install Npcap from https://npcap.com/
+2. Prefer **WinPcap API-compatible mode**
+3. Run PowerShell/Terminal **as Administrator**
+4. If capture fails, open http://127.0.0.1:8000/api/interfaces and set `CAPTURE_INTERFACE` exactly
+5. Corporate VPN adapters can steal traffic — disconnect VPN for the lab test if needed
+
+---
+
+## Linux permissions
+
+```bash
+sudo python run.py
+# or grant capabilities to the venv python, then run without full root
+```
+
+---
+
+## API overview
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /` | Dashboard |
+| `GET /api/health` | Status / capture errors |
+| `GET /api/config` | Runtime config |
+| `GET /api/interfaces` | Detected NICs |
+| `GET /api/snapshot` | Full JSON snapshot |
+| `GET /api/devices` | Per-device stats |
+| `GET /api/flows` | Active flows |
+| `GET /api/anomalies` | Recent flags |
+| `WS /ws/live` | ~1 Hz live push |
+| `POST /api/training/sample` | Label current flow features |
+
+---
+
+## Tests
+
+```powershell
+pytest -q
+```
+
+Unit tests cover flow aggregation, heuristics, and anomaly logic without requiring Npcap.
+
+---
+
+## Limitations (by design)
+
+- Encrypted payloads are opaque; service names are best-effort inferences
+- QUIC is detected heuristically (e.g. UDP/443), not fully parsed
+- Accurate analysis requires M1 to be on-path (hotspot/gateway) for M2/M3 traffic
+- Promiscuous/monitor mode on pure Wi-Fi STA interfaces without hotspot may not see other clients’ traffic

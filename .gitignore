@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+data/*.db
+logs/*.log
+models/*.joblib
+models/model_meta.json
+.pytest_cache/
+.mypy_cache/
+*.pcap
+.DS_Store
+.idea/

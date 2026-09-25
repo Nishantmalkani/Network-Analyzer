@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Network Traffic Analyzer</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <div>
+        <h1>Network Traffic Analyzer</h1>
+        <p class="subtitle">M1 gateway · real packet capture · inference-only classification</p>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span id="connBadge" class="badge badge-off">WebSocket…</span>
+      <span id="captureBadge" class="badge badge-off">Capture…</span>
+      <span id="ifaceLabel" class="meta-text">iface: —</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="kpi-row" id="kpiRow">
+      <div class="kpi"><span class="kpi-label">Devices</span><span class="kpi-value" id="kpiDevices">0</span></div>
+      <div class="kpi"><span class="kpi-label">Active</span><span class="kpi-value" id="kpiActive">0</span></div>
+      <div class="kpi"><span class="kpi-label">Total Traffic</span><span class="kpi-value" id="kpiBytes">0 B</span></div>
+      <div class="kpi"><span class="kpi-label">Bandwidth</span><span class="kpi-value" id="kpiBw">0 Mbps</span></div>
+      <div class="kpi"><span class="kpi-label">Packet Rate</span><span class="kpi-value" id="kpiPps">0 pps</span></div>
+      <div class="kpi"><span class="kpi-label">Active Flows</span><span class="kpi-value" id="kpiFlows">0</span></div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>Live Bandwidth</h2>
+        <canvas id="bwChart" height="120"></canvas>
+      </div>
+      <div class="panel">
+        <h2>Protocol Distribution</h2>
+        <canvas id="protoChart" height="120"></canvas>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Devices (M2 / M3 …) — click one for full details</h2>
+      </div>
+      <div id="deviceCards" class="device-grid"></div>
+    </section>
+
+    <section class="panel device-detail" id="deviceDetailPanel" hidden>
+      <div class="panel-head">
+        <h2 id="detailTitle">Device details</h2>
+        <button type="button" id="detailClear" class="btn-ghost">Show all devices</button>
+      </div>
+      <div id="detailIdentity" class="detail-identity"></div>
+      <div id="likelyApps" class="likely-apps"></div>
+      <div id="detailStats" class="detail-stats"></div>
+      <div class="grid-2 detail-charts">
+        <div>
+          <h3>Device bandwidth</h3>
+          <canvas id="deviceBwChart" height="110"></canvas>
+        </div>
+        <div>
+          <h3>Device protocols</h3>
+          <canvas id="deviceProtoChart" height="110"></canvas>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3>Active flows (this device)</h3>
+          <div class="table-wrap">
+            <table id="deviceFlowsTable">
+              <thead>
+                <tr>
+                  <th>Proto</th>
+                  <th>Remote</th>
+                  <th>Ports</th>
+                  <th>Pkts</th>
+                  <th>Up / Down</th>
+                  <th>Class</th>
+                  <th>Service</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Top destinations (this device)</h3>
+          <ul id="deviceDestList" class="dest-list"></ul>
+          <h3 class="mt">Anomalies (this device)</h3>
+          <ul id="deviceAnomalyList" class="anomaly-list"></ul>
+        </div>
+      </div>
+      <p id="detailNote" class="disclaimer"></p>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h2>Active Flows</h2>
+        <div class="table-wrap">
+          <table id="flowsTable">
+            <thead>
+              <tr>
+                <th>Device</th>
+                <th>Proto</th>
+                <th>Remote</th>
+                <th>Pkts</th>
+                <th>Bytes</th>
+                <th>Class</th>
+                <th>Service</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Top Observable Destinations</h2>
+        <ul id="destList" class="dest-list"></ul>
+        <h2 class="mt">Anomaly Flags</h2>
+        <p class="hint">Flags only — not malware/attack confirmation.</p>
+        <ul id="anomalyList" class="anomaly-list"></ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Traffic Timeline</h2>
+      <canvas id="timelineChart" height="80"></canvas>
+      <p id="disclaimer" class="disclaimer"></p>
+    </section>
+  </main>
+
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

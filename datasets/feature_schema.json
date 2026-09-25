@@ -1,0 +1,25 @@
+{
+  "labels": [
+    "Video Streaming",
+    "Web Browsing",
+    "Gaming",
+    "Messaging",
+    "File Transfer",
+    "Unknown"
+  ],
+  "features": [
+    "packets",
+    "bytes_total",
+    "bytes_up",
+    "bytes_down",
+    "duration",
+    "avg_pkt_size",
+    "bytes_per_sec",
+    "up_down_ratio",
+    "burstiness",
+    "protocol_code",
+    "dst_port",
+    "pkt_rate"
+  ],
+  "description": "Each training sample is a flow feature vector labeled with one of LABELS. Collect via POST /api/training/sample while generating real traffic, then run python -m backend.ai.train"
+}
